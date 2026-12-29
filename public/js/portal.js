@@ -493,7 +493,7 @@ function applyKind(k) {
 /* Tutorials: one short video per subject, each with the same steps written out underneath, so it helps before a video exists and
    when someone would rather read. A video is the file /help/<id>.mp4; with none there, only the steps show. */
 const TUTORIALS = [
-  ['tour', 'A quick tour', ['Home shows your numbers and what needs you today.', 'Pipeline is every lead and client, by stage. Drag a card to move it.', 'Messages holds your emails, texts and Instagram messages.', 'Numbers is your sales, invoices, expenses and cash flow.', 'Setup is where you connect things and change how Elevate works.']],
+  ['tour', 'A quick tour', ['Home shows your numbers and what needs you today.', 'Pipeline is your leads, by stage. Drag a card to move it. Clients is everyone, with their documents and portals.', 'Messages holds your emails, texts and Instagram messages.', 'Numbers is your sales, invoices, expenses and cash flow.', 'Setup is where you connect things and change how Elevate works.']],
   ['phone', 'Put Elevate on your phone and turn on notifications', ['On your phone, open your Elevate address in Safari (iPhone) or Chrome (Android) and sign in.', 'iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Install app.', 'Open Elevate from the new icon on your home screen.', 'Go to Setup, Settings, Email and notifications, and turn notifications on.', 'Your phone now buzzes for a new lead, a payment and a signed contract.']],
   ['import', 'Bring your clients over from another CRM', ['On Home, press "Bring your clients over from your old CRM".', 'Upload the export file from HoneyBook, Dubsado or a spreadsheet.', 'Check the columns match, then import.', 'Or connect Claude or ChatGPT under Setup, Integrations and ask it to move everything for you.']],
   ['lead', 'Add a lead and move it through your pipeline', ['Press New at the top and pick New lead. Your form can add leads for you too.', 'Press the eye on a card for a quick look without leaving the board.', 'Drag the card to the next stage as things move along. Undo shows for a few seconds.', 'Open a lead to see everything about them, and press Next to work through your list.', 'Workflows send the follow-up emails for you when a stage changes.']],
@@ -503,7 +503,7 @@ const TUTORIALS = [
   ['forms', 'Build a form and put it on your website', ['Go to Tools, Forms and open a form.', 'Add questions on the left. Click any text in the preview to change it.', 'Press Share to copy the link, or the code to paste into your website.', 'Each answer becomes a lead in your pipeline.']],
   ['calendar', 'Scheduler and calendar', ['Calendar shows everything by month, week or list.', 'Go to Tools, Scheduler to set your hours and your call types.', 'Each call type has its own booking link.', 'Connect your calendar so booked times are never offered twice.', 'Add team members as hosts. With several hosts, a booking goes to whoever is free.']],
   ['workflows', 'Workflows', ['Go to Tools, Workflows. A few are ready for you.', 'Each one starts on a trigger, like a new lead or a stage change.', 'Add steps: an email, a text, a task, a form or a wait.', 'Switch one on with the toggle. Switch it off the same way.']],
-  ['messages', 'Texts, iMessage and Instagram', ['Connect Twilio for texts, Sendblue for iMessage, or ManyChat for Instagram, under Setup, Integrations.', 'Messages, Texts shows every conversation. Open one to reply.', 'Press Attach to send a voice message, a video or a picture.', 'Messages, Instagram is a board of every Instagram conversation. Open a card and press Move to pipeline when they are ready.']],
+  ['messages', 'Texts, iMessage and Instagram', ['Under Setup, Integrations, connect Twilio for texts, Sendblue for iMessage, or Composio for Instagram.', 'Messages, Texts shows every conversation. Open one to reply.', 'Press Attach to send a voice message, a video or a picture.', 'Messages, Instagram has your DMs, and a Pipeline tab with every conversation by where it stands. Press Move to pipeline when someone is ready.']],
   ['delivery', 'Deliver photos and films', ['Go to Galleries and make a gallery.', 'Upload photos and films. Add a song if you want one.', 'Send the link. Clients can favorite, download and order from it.']],
   ['website', 'Your website', ['Go to Website and pick a template.', 'Click any text or photo on the page to change it.', 'Press Publish. Under Settings you can change fonts and use your own domain. "Use your own domain" in this list shows how.']],
   ['domain', 'Use your own domain', []],
@@ -569,20 +569,60 @@ function tutorialHTML(id, part) {
     <div class="tut-main"><h3 id="tut-title">${esc(t[1])}</h3><video class="wl-video" id="wl-video" controls playsinline preload="metadata" src="/help-video/${t[0]}.mp4"${HOSTED ? '' : ' hidden'}></video>${t[0] === 'domain' ? `<div id="tut-more">${domGuideHTML(part)}</div>` : `<ol class="howto tut-steps" id="tut-steps">${t[2].map(s => `<li>${esc(s)}</li>`).join('')}</ol>`}</div></div>`;
 }
 function welcomeTour(first, id, part) {
-  openModal(first ? 'How to use Elevate' : 'Tutorials', `${tutorialHTML(id || 'tour', part)}${first ? '<p class="small muted" style="margin-top:10px">These are always under Setup, "Tutorials". Elevate is in beta. If something looks wrong: Setup, then "Report a problem".</p>' : ''}${welcomeFoot(false, `<button type="button" class="btn primary" data-act="welcome.done">${first ? 'Start using Elevate' : 'Close'}</button>`)}`, { wide: true, noFocus: true });
+  openModal(first ? 'How to use Elevate' : 'Tutorials', `${tutorialHTML(id || 'tour', part)}${first ? '<p class="small muted" style="margin-top:10px">Elevate is in beta. Stuck, or something looks wrong? Press Help at the top of any page.</p>' : ''}${welcomeFoot(false, `<button type="button" class="btn primary" data-act="welcome.done">${first ? 'Start using Elevate' : 'Close'}</button>`)}`, { wide: true, noFocus: true });
   const v = document.getElementById('wl-video'); if (v) v.addEventListener('error', () => { v.hidden = true; });
   V.tutFirst = !!first; const on = document.querySelector('.tut-item.on'), li = on && on.parentElement; if (li) { li.scrollTop = Math.max(0, on.offsetTop - li.offsetTop - 60); li.scrollLeft = Math.max(0, on.offsetLeft - li.offsetLeft - 20); } const dt = document.querySelector('.dom-tabs .on'); if (dt) dt.parentElement.scrollLeft = Math.max(0, dt.offsetLeft - dt.parentElement.offsetLeft - 40);
 }
 ACT['help.open'] = d => welcomeTour(V.tutFirst, d.id, d.part);
 FORM.welcome = v => { Object.assign(S.settings.studio, { name: v.name, owner: v.owner, email: v.email || S.settings.studio.email, phone: v.phone }); S.settings.meta.setup = true; commit(); if (WL_AUTO) { S.settings.meta.welcomed = true; closeModal(); toast('Welcome, ' + first(v.owner)); save(); return; } welcomeKind(); };
 ACT['welcome.skip'] = () => { S.settings.meta.setup = true; S.settings.meta.welcomed = true; closeModal(); save(); };
-ACT['welcome.kind'] = d => { const sm = document.getElementById('wl-simple'); if (sm && sm.checked && typeof czEdit === 'function') czEdit().simple = true; applyKind(d.k); S.settings.meta.welcomed = true; commit(); welcomeTour(true); };
+ACT['welcome.kind'] = d => { const sm = document.getElementById('wl-simple'); if (sm && sm.checked && typeof czEdit === 'function') czEdit().simple = true; applyKind(d.k); S.settings.meta.welcomed = true; commit(); if (clubOn() && clubFits() && !S.settings.meta.club) welcomeClub(); else welcomeTour(true); };
+// Second screen of the first run: the free group. One press joins (in a new tab), the other carries on. Either way the tour is next.
+function welcomeClub() {
+  openModal('Join the free community', `<div class="wl-club" data-nowords><p class="wl-club-lead">You're in. Before you start, come join <b>${CLUB}</b>. It's my free group for wedding photographers and filmmakers.</p>${clubPerks()}<p class="small muted">It's free, and it opens in a new tab. Elevate stays open here.</p><p><b>Peyton Helm</b></p></div><div class="modal-foot"><button type="button" class="btn" data-act="welcome.tour">Not now</button>${outTo(CLUB_URL, 'btn primary', 'Join free', 'data-act="welcome.club" id="wl-join"')}</div>`, { noFocus: true });
+}
+ACT['welcome.club'] = () => { ACT['club.go'](); setTimeout(() => welcomeTour(true), 300); };
+ACT['welcome.tour'] = () => welcomeTour(true);
 ACT['welcome.done'] = () => { const v = document.getElementById('wl-video'); if (v && v.pause) v.pause(); closeModal(); if (S.settings.studio.owner && S.settings.studio.owner !== 'Your Name') toast('Welcome, ' + first(S.settings.studio.owner)); };
 ACT['help.tour'] = () => { V.tutQ = ''; V.tutG = ''; welcomeTour(false); };
 // From the search box at the top of the page: opens on that tutorial, with the whole list beside it.
 ACT['help.find'] = d => { $('#search-pop')?.classList.add('hide'); V.tutQ = ''; V.tutG = ''; welcomeTour(false, d.id, d.part); };
 /* What changed: after an update, one small note with a button. Newest first; a few plain lines each. */
 const WHATS_NEW = [
+  ['3.21.0', [
+    ['Help on every page', 'Press Help at the top for the support chat, the tutorials and reporting a problem. The support chat answers questions about Elevate any time of day.'],
+    ['Wedding Pro Collective', "Peyton's free group for wedding pros: marketing, pricing, sales and ads training, and a place to ask anything. The link is at the top of every page. You can take it off under Setup, Customize, Menu."],
+    ['The pipeline stays where you scrolled', 'Moving a card no longer jumps the board back to the first stage. Wide tables stay put too.'],
+    ['Easier to read on phones', 'Client portals, tasks and the setup checklist no longer squeeze their words into a thin column.'],
+  ]],
+  ['3.20.0', [
+    ['Smoother booking on phones', 'When someone taps a day, the calendar stays and the open times appear under it. The page no longer flashes.'],
+    ['Space under a form question', 'Set how far the answers sit from their question, apart from the space between fields. Open a form, then Design, Layout.'],
+  ]],
+  ['3.19.0', [
+    ['A new Scheduler', 'Five tabs: Event types, Bookings, Availability, Connections and Look. Each event type opens in sections with a live preview beside it.'],
+    ['Simpler booking on phones', 'People pick a day, see its times, then type their details. It shows who the call is with and lets them change the time zone.'],
+    ['Make booking yours', 'Colors, font, words, shapes and the button text, for every event or for one, on your page and on your website.'],
+    ['Days off and other hours', 'Add dates with different hours for you, for a host or for one event. A host can keep hours in their own time zone.'],
+    ['Booking questions', 'Optional questions can be short or long answers, a phone number, a list or checkboxes, and can be required.'],
+    ['Workflows decide what a booking does', 'Adding someone new and moving their stage is now done by workflows you can see and change, also when a call is canceled, moved, missed or kept. We made them for you, so it works as before until you edit one.'],
+  ]],
+  ['3.18.0', [
+    ['Partial submit', 'Choose a question in a form (More, Where the leads go). When people press Next on it, what they answered so far goes to your pipeline by itself, and they carry on with the form.'],
+    ['Forms on phones', 'Questions with long choices take less room, Back and Next fit on one line, and the button before a calendar just says "Next".'],
+    ['Unfinished forms keep every answer', 'Each answer after that is added to the same lead. The line "Your details are saved as you go" is gone from forms.'],
+    ['No question numbers', 'Forms that ask one question at a time no longer number the questions. To bring them back, open the form, then Design, and tick "Number the questions".'],
+    ['Hide the progress bar', 'The same place has a "Show the progress bar" switch for forms that ask one question at a time.'],
+    ['Scheduler hosts fit on screen', 'The connect buttons for each host sit under their name instead of on top of it.'],
+    ['Book so many weekdays ahead', 'How far ahead people can book can now count weekdays only, for your main hours or one event type (Timing, price and questions).'],
+    ['A host\'s Google Calendar', 'The page after signing in names the right app, Elevate waits until the sign-in works, and the list of calendars loads by itself.'],
+  ]],
+  ['3.16.0', [
+    ['A real Instagram inbox', 'Messages, Instagram now works like the messenger you know: profile photos, reactions, replies to one message, photos, voice messages and hearts, in light or dark to match your look. The Pipeline board is the second tab.'],
+    ['Mark people', 'Press the mark at the top of a chat, or the dots beside it in the list. Marks are the same as the columns on your Pipeline tab, and you can show one kind at a time.'],
+    ['Delete and tidy', 'Delete a message or a whole chat, pin a chat, or mark it unread. Deleting is only in Elevate: Instagram does not let other apps unsend.'],
+    ['Texts have their own screen', 'Messages, Texts now shows only text messages, in the same layout.'],
+  ]],
   ['3.15.1', [
     ['Unfinished forms keep every answer so far', 'With "Save their details as soon as they give them" on, a lead who stops halfway now keeps the answers from each page they finished, not just their email.'],
     ['Each question starts at the top on a phone', 'After a long question, the next one scrolls into view by itself on your website.'],
